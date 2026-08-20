@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL // ACCESS_NODE</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000;
+            color: #00ff00;
+        }
+
+        #matrixCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .crt-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            letter-spacing: 2px;
+            text-transform: lowercase;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 550px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: 1px solid #005500;
+            color: #00ff00;
+            padding: 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00ff00;
+            box-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
+        }
+
+        button {
+            background: #002200;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            text-shadow: 0 0 5px #00ff00;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #00ff00;
+            color: #000000;
+            box-shadow: 0 0 12px #00ff00;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #0a0a0a;
+            border: 2px solid #00ff00;
+            padding: 25px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+            position: relative;
+            text-align: left;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #00ff00;
+            font-size: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal-title {
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #00ff00;
+        }
+
+        .modal-body {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #33ff33;
+        }
+
+        .modal-body a {
+            color: #00ff00;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .modal-body a:hover {
+            color: #ffffff;
+            background: #004400;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+    <div class="crt-overlay"></div>
+
+    <div class="container">
+        <h1>wanna know a secret?</h1>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="enter secret phrase..." autocomplete="off">
+            <button id="searchBtn">QUERY</button>
+        </div>
+    </div>
+
+    <div id="outputModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeOutput">&times;</span>
+            <div class="modal-title" id="outputTitle">SYSTEM_RESPONSE //</div>
+            <div class="modal-body" id="outputBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Animation Setup
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-/<>~ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘ';
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ff00';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+
+        // Obfuscated Payload Store (Prevents source code inspection on GitHub)
+        const PAYLOADS = {
+            "R1": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMUx0Zl9uMkxkLTNJdk1abEM1ZnowcTcxTG9MYUJNU25QP3VzcD1zaGFyaW5nIiB0YXJnZXQ9Il9ibGFuayI+aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMUx0Zl9uMkxkLTNJdk1abEM1ZnowcTcxTG9MYUJNU25QP3VzcD1zaGFyaW5nPC9hPg==",
+            "R2": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMWNtUE9hbFFQbG1QWHAyOTlDb1hESWdFWjdEWEN1S2s3P3VzcD1zaGFyaW5nIiB0YXJnZXQ9Il9ibGFuayI+aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMWNtUE9hbFFQbG1QWHAyOTlDb1hESWdFWjdEWEN1S2s3P3VzcD1zaGFyaW5nPC9hPg==",
+            "R3": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMTh4X1FRR3Rkbk8zMGg2R0pETExRRm1jNVVXZmU5U190P3VzcD1zaGFyaW5nIiB0YXJnZXQ9Il9ibGFuayI+aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMTh4X1FRR3Rkbk8zMGg2R0pETExRRm1jNVVXZmU5U190P3VzcD1zaGFyaW5nPC9hPg==",
+            "R4": "eW91IGhhdmUgYmFsbCBrbm93bGRlZ2U=",
+            "R5": "RGlkIHlvdSBtZWFuOiBhdmVyYWdlIGNyaXNpcyBkZWxlZ2F0ZSBhZnRlciAxNCBob3VycyBvZiB1bm1vZGVyYXRlZCBjYXVjdXM/",
+            "R6": "W1JFRCBRVUVFTiBTWVNURU1DOiBBY2Nlc3MgRGVuaWVkLiBULVZpcnVzIGNvbnRhaW5tZW50IHByb3RvY29sIGFjdGl2ZSBpbiBzZWN0b3IgNC4=",
+            "R7": "NDA0OiBCcmFpbnMgbm90IGZvdW5kIGluIGNvbW1pdHRlZSByb29tLg==",
+            "R8": "RE9VQkxFIFRBUCEgKzEwMCBYUC4gQWx3YXlzIGFpbSBmb3IgdGhlIGhlYWQu",
+            "R9": "RXZhY3VhdGlvbiBwcm90b2NvbCBmYWlsZWQuIFN0ZXJpbGl6YXRpb24gbWlzc2lsZSBhdXRob3JpemVkLg=="
+        };
+
+        // Normalized Trigger Map (Strips spaces, capitalization, & punctuation automatically)
+        const TRIGGERS = {
+            "whenthereisnoplaceinhell": "R1",
+            "whenthereisnoroominhell": "R1",
+            "whentheresnoplaceinhell": "R1",
+            "whentheresnoroominhell": "R1",
+            "walkingdead": "R2",
+            "thewalkingdead": "R2",
+            "tilldeathdousapart": "R3",
+            "tilldeathdouspart": "R3",
+            "tildeathdousapart": "R3",
+            "tildeathdouspart": "R3",
+            "leon": "R4",
+            "leonkennedy": "R4",
+            "leonskennedy": "R4",
+            "zombie": "R5",
+            "zombies": "R5",
+            "umbrella": "R6",
+            "umbrellacorporation": "R6",
+            "brain": "R7",
+            "brains": "R7",
+            "headshot": "R8",
+            "raccooncity": "R9"
+        };
+
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const outputModal = document.getElementById('outputModal');
+        const outputBody = document.getElementById('outputBody');
+        const closeOutput = document.getElementById('closeOutput');
+
+        function handleSearch() {
+            const rawInput = searchInput.value;
+            if (!rawInput.trim()) return;
+
+            // Strip non-alphanumeric characters for flexible user matching
+            const cleanKey = rawInput.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const targetPayloadKey = TRIGGERS[cleanKey];
+
+            if (targetPayloadKey && PAYLOADS[targetPayloadKey]) {
+                const decodedMessage = atob(PAYLOADS[targetPayloadKey]);
+                showOutput("DECRYPTED_MESSAGE //", decodedMessage);
+            } else {
+                const rickrollUrl = "https://youtube.com/shorts/_6HzLIJPH2A?si=DLoikpHUy5Jk7d2x";
+                const fallbackMessage = `ACCESS_DENIED // Incorrect phrase entered.<br><br>` +
+                    `Fill in the correct text or verify your intel here:<br>` +
+                    `<a href="${rickrollUrl}" target="_blank">${rickrollUrl}</a>`;
+                showOutput("SYSTEM_ERROR //", fallbackMessage);
+            }
+            searchInput.value = '';
+        }
+
+        function showOutput(title, htmlContent) {
+            document.getElementById('outputTitle').innerText = title;
+            outputBody.innerHTML = htmlContent;
+            outputModal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            outputModal.style.display = 'none';
+        }
+
+        searchBtn.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        closeOutput.addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === outputModal) closeModal();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
