@@ -225,11 +225,11 @@
         }
         setInterval(drawMatrix, 33);
 
-        // Obfuscated Payload Store (Prevents source code inspection on GitHub)
+        // Obfuscated Payload Store (Updated with new drive links)
         const PAYLOADS = {
-            "R1": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMUx0Zl9uMkxkLTNJdk1abEM1ZnowcTcxTG9MYUJNU25QP3VzcD1zaGFyaW5nIiB0YXJnZXQ9Il9ibGFuayI+aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMUx0Zl9uMkxkLTNJdk1abEM1ZnowcTcxTG9MYUJNU25QP3VzcD1zaGFyaW5nPC9hPg==",
-            "R2": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMWNtUE9hbFFQbG1QWHAyOTlDb1hESWdFWjdEWEN1S2s3P3VzcD1zaGFyaW5nIiB0YXJnZXQ9Il9ibGFuayI+aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMWNtUE9hbFFQbG1QWHAyOTlDb1hESWdFWjdEWEN1S2s3P3VzcD1zaGFyaW5nPC9hPg==",
-            "R3": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMTh4X1FRR3Rkbk8zMGg2R0pETExRRm1jNVVXZmU5U190P3VzcD1zaGFyaW5nIiB0YXJnZXQ9Il9ibGFuayI+aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2RyaXZlL2ZvbGRlcnMvMTh4X1FRR3Rkbk8zMGg2R0pETExRRm1jNVVXZmU5U190P3VzcD1zaGFyaW5nPC9hPg==",
+            "R1": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xRnR3MXlzX3Rlc2x4SHJ0dWlaNXZzejIxX0FoUXNSRGkvdmlldz91c3A9c2hhcmluZyIgdGFyZ2V0PSJfYmxhbmsiPmh0dHBzOi8vZHJpdmUuZ29vZ2xlLmNvbS9maWxlL2QvMUZ0dzF5c190ZXNseEhydHVpWjV2c3oyMV9BaFFzUkRpL3ZpZXc/dXNwPXNoYXJpbmc8L2E+",
+            "R2": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xN1A2TGo4dU5Od21tT0JPVzhELWkzcXpJN3F4Ukd6Mm8vdmlldz91c3A9c2hhcmluZyIgdGFyZ2V0PSJfYmxhbmsiPmh0dHBzOi8vZHJpdmUuZ29vZ2xlLmNvbS9maWxlL2QvMTdQNkxqOHVOTndtbU9CT1c4RC1pM3F6STdxeFJHejJvL3ZpZXc/dXNwPXNoYXJpbmc8L2E+",
+            "R3": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xN1A2TGo4dU5Od21tT0JPVzhELWkzcXpJN3F4Ukd6Mm8vdmlldz91c3A9c2hhcmluZyIgdGFyZ2V0PSJfYmxhbmsiPmh0dHBzOi8vZHJpdmUuZ29vZ2xlLmNvbS9maWxlL2QvMTdQNkxqOHVOTndtbU9CT1c4RC1pM3F6STdxeFJHejJvL3ZpZXc/dXNwPXNoYXJpbmc8L2E+",
             "R4": "eW91IGhhdmUgYmFsbCBrbm93bGRlZ2U=",
             "R5": "RGlkIHlvdSBtZWFuOiBhdmVyYWdlIGNyaXNpcyBkZWxlZ2F0ZSBhZnRlciAxNCBob3VycyBvZiB1bm1vZGVyYXRlZCBjYXVjdXM/",
             "R6": "W1JFRCBRVUVFTiBTWVNURU1DOiBBY2Nlc3MgRGVuaWVkLiBULVZpcnVzIGNvbnRhaW5tZW50IHByb3RvY29sIGFjdGl2ZSBpbiBzZWN0b3IgNC4=",
@@ -273,7 +273,6 @@
             const rawInput = searchInput.value;
             if (!rawInput.trim()) return;
 
-            // Strip non-alphanumeric characters for flexible user matching
             const cleanKey = rawInput.toLowerCase().replace(/[^a-z0-9]/g, '');
             const targetPayloadKey = TRIGGERS[cleanKey];
 
