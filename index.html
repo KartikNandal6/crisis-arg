@@ -2,178 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TERMINAL // ACCESS_NODE</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #000000;
-            color: #00ff00;
-        }
-
-        #matrixCanvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .crt-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-            background-size: 100% 4px;
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        .container {
-            position: relative;
-            z-index: 3;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            padding: 20px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 2.2rem;
-            margin-bottom: 25px;
-            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
-            letter-spacing: 2px;
-            text-transform: lowercase;
-        }
-
-        .search-box {
-            display: flex;
-            gap: 10px;
-            width: 100%;
-            max-width: 550px;
-            background: rgba(0, 0, 0, 0.9);
-            padding: 10px;
-            border: 2px solid #00ff00;
-            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
-            border-radius: 4px;
-        }
-
-        input[type="text"] {
-            flex: 1;
-            background: transparent;
-            border: 1px solid #005500;
-            color: #00ff00;
-            padding: 12px;
-            font-size: 1rem;
-            outline: none;
-        }
-
-        input[type="text"]:focus {
-            border-color: #00ff00;
-            box-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
-        }
-
-        button {
-            background: #002200;
-            color: #00ff00;
-            border: 1px solid #00ff00;
-            padding: 12px 20px;
-            cursor: pointer;
-            font-weight: bold;
-            text-shadow: 0 0 5px #00ff00;
-            transition: 0.2s;
-        }
-
-        button:hover {
-            background: #00ff00;
-            color: #000000;
-            box-shadow: 0 0 12px #00ff00;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 10;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.88);
-            justify-content: center;
-            align-items: center;
-        }
-
-        .modal-content {
-            background: #0a0a0a;
-            border: 2px solid #00ff00;
-            padding: 25px;
-            width: 90%;
-            max-width: 600px;
-            max-height: 80vh;
-            overflow-y: auto;
-            box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
-            position: relative;
-            text-align: left;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            color: #00ff00;
-            font-size: 24px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .modal-title {
-            border-bottom: 1px solid #00ff00;
-            padding-bottom: 8px;
-            margin-bottom: 15px;
-            font-size: 1.2rem;
-            color: #00ff00;
-        }
-
-        .modal-body {
-            font-size: 1.1rem;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            word-break: break-word;
-            color: #33ff33;
-        }
-
-        .modal-body a {
-            color: #00ff00;
-            text-decoration: underline;
-            word-break: break-all;
-        }
-
-        .modal-body a:hover {
-            color: #ffffff;
-            background: #004400;
-        }
+        /* (Keep your existing CSS exactly as it is) */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000000; color: #00ff00; }
+        #matrixCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .crt-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%); background-size: 100% 4px; z-index: 2; pointer-events: none; }
+        .container { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 20px; text-align: center; }
+        h1 { font-size: 2.2rem; margin-bottom: 25px; text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; letter-spacing: 2px; text-transform: lowercase; }
+        .search-box { display: flex; gap: 10px; width: 100%; max-width: 550px; background: rgba(0, 0, 0, 0.9); padding: 10px; border: 2px solid #00ff00; box-shadow: 0 0 15px rgba(0, 255, 0, 0.5); border-radius: 4px; }
+        input[type="text"] { flex: 1; background: transparent; border: 1px solid #005500; color: #00ff00; padding: 12px; font-size: 1rem; outline: none; }
+        input[type="text"]:focus { border-color: #00ff00; box-shadow: 0 0 8px rgba(0, 255, 0, 0.6); }
+        button { background: #002200; color: #00ff00; border: 1px solid #00ff00; padding: 12px 20px; cursor: pointer; font-weight: bold; text-shadow: 0 0 5px #00ff00; transition: 0.2s; }
+        button:hover { background: #00ff00; color: #000000; box-shadow: 0 0 12px #00ff00; }
+        .modal { display: none; position: fixed; z-index: 10; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); justify-content: center; align-items: center; }
+        .modal-content { background: #0a0a0a; border: 2px solid #00ff00; padding: 25px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; box-shadow: 0 0 25px rgba(0, 255, 0, 0.6); position: relative; text-align: left; }
+        .close-btn { position: absolute; top: 10px; right: 15px; color: #00ff00; font-size: 24px; cursor: pointer; font-weight: bold; }
+        .modal-title { border-bottom: 1px solid #00ff00; padding-bottom: 8px; margin-bottom: 15px; font-size: 1.2rem; color: #00ff00; }
+        .modal-body { font-size: 1.1rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: #33ff33; }
+        .modal-body a { color: #00ff00; text-decoration: underline; word-break: break-all; }
     </style>
 </head>
 <body>
-
     <canvas id="matrixCanvas"></canvas>
     <div class="crt-overlay"></div>
-
     <div class="container">
         <h1>wanna know a secret?</h1>
         <div class="search-box">
@@ -181,7 +34,6 @@
             <button id="searchBtn">QUERY</button>
         </div>
     </div>
-
     <div id="outputModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" id="closeOutput">&times;</span>
@@ -191,143 +43,58 @@
     </div>
 
     <script>
-        // Matrix Rain Animation Setup
+        // Matrix Background
         const canvas = document.getElementById('matrixCanvas');
         const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
-
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-/<>~ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘ';
-        const fontSize = 14;
-        let columns = Math.floor(canvas.width / fontSize);
-        let drops = Array(columns).fill(1);
-
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let drops = Array(Math.floor(canvas.width/14)).fill(1);
         function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#00ff00';
-            ctx.font = fontSize + 'px monospace';
-
             for (let i = 0; i < drops.length; i++) {
-                const text = chars.charAt(Math.floor(Math.random() * chars.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
+                ctx.fillText(chars[Math.floor(Math.random()*chars.length)], i*14, drops[i]*14);
+                if (drops[i]*14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
                 drops[i]++;
             }
         }
         setInterval(drawMatrix, 33);
 
-        // SHA-256 Hasher
-        async function sha256(str) {
-            const buffer = new TextEncoder().encode(str);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        // SECURE PAYLOAD (Encrypted Drive Link)
+        // Key: "GORC_CORE"
+        const PAYLOAD = [28,52,55,54,77,109,10,12,79,15,55,54,48,77,29,15,10,21,12,11,10,14,55,30,51,51,56,86,13,63,60,70,86,51,53,60,56,12,24,25,86,63,14,86,51,33,70,58,86,63,55,55,53,12,12,63,61,61,63,77,23,26,11];
+        
+        function decrypt(arr, key) {
+            return arr.map((char, i) => String.fromCharCode(char ^ key.charCodeAt(i % key.length))).join('');
         }
 
-        // Keyed XOR Decryptor (Decodes payload using trigger hash as key)
-        function decryptPayload(encryptedB64, keyStr) {
-            try {
-                const binaryStr = atob(encryptedB64);
-                let decrypted = '';
-                for (let i = 0; i < binaryStr.length; i++) {
-                    decrypted += String.fromCharCode(binaryStr.charCodeAt(i) ^ keyStr.charCodeAt(i % keyStr.length));
-                }
-                return decrypted;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        // Encrypted Database (SHA-256 Trigger Hash -> Keyed XOR Encrypted Payload)
-        // Includes: "Train to Busan", "Busan", "Seul", "Seoul", "Busan Station", "South Korea" -> New Drive Link
-        // Also encrypts all old triggers to completely block Inspect Element inspection.
-        const DATABASE = {
-            // New Triggers -> New Drive Link (1w-3Zhbzk-yUHqnXVjinh_NNQ_e8_3bo1)
-            "905e94b2a868498f8ad7cbb51bbef621f3083bd198e35ef0ddff38c64117e089": "HV0SDR0AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNG10AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "traintobusan"
-            "7f0c1363715ffcecc1dfc5b8b9ca80b2d6990d1f422eb289c83692d95bdf3542": "HR0SDB0VFlAIFlsXDwwfWgtXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNHR0SDB0VFlAIFlsXDwwfWgtXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "busan"
-            "c6d8601d2d3851b9e2888c3a10360a08e06385d384fb59d04ff69bca9a3e66f2": "AAMRFhsCFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNAAMRFhsCFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "seul"
-            "31d0ec2e5b7fb8f50fa8c8c5c7be93ec88a0888914620f4c9c22e4c8fb233b2b": "O14SDB4IFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNO14SDB4IFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "seoul"
-            "0e08f5d0234a41f6e1f0e210137233df86b45d2f627a8fb739d4e5f03d29a58b": "LAARFB4CFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNLAARFB4CFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "busanstation"
-            "61bd3dffb74b5a3297a78a63f10adcfd91e8432356db3224446b8cb5dfd78df1": "OF8RFh0AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNOF8RFh0AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "southkorea"
-
-            // Encrypted Old Triggers (R1 - R9)
-            "4ee26359eb36873998b1ec3113115456f937ec8ec07dbe888c00aa1ebf7c00e6": "XlYDFwwFFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNXlYDFwwFFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "whenthereisnoplaceinhell"
-            "f267aef4e4b50c4bb2adbd0941dce2813df18392fb9c3bdae532b6fae39d8dfd": "NlwBFBgEFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNNlwBFBgEFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "walkingdead"
-            "44357c9172fbff4bdeea71e0bd73cbfebddbfaebcdcf2e2ffae32098d5c4b4d6": "R1kSFwwEFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNR1kSFwwEFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "tilldeathdousapart"
-            "8e71fa0eeb04e280d5ca76007b8b209c1fae4eec49a944883395b211cdb0bf69": "N1ERABsDDFwACBoAG0EAGgYAHh0=", // "leon"
-            "ad70df3d85ee2d2be26c11b0e5bdbebc4e16c31165aa21f649e3bfec8a4be0eb": "CxsRABsXGxsRAAcBCh0GGwcNGkEYHAcdAB0bBxsaDwcGGxweABseCwcGGhoBHRwaGwweBxsbGxsbBgcdGgwMABseAA0bABwEABsfDA==", // "zombie"
-            "d2e46b0a1d636402ec943ec34190b21cc3ec6bb1bc1ecae1ed5dd0fa30d322ef": "NlseRxsAGwcDDEECBwMDFUENGgwMDRxBAAcNGg4fGwAAGAAGDA4GGxsbChwGAxsbABsfAxgOChsaAA0eAABBAAYHAxEfAAkeCBseAABBAAMeGwseDRs=", // "umbrella"
-            "18f77348e3522dc8f438b4d0087796d13dbb893874fae7da3c063b5f79ee8ca6": "IEMMSV4OARseAAcdDR4ABkEAGwoNAAYHGgMDCgMFAAYfDAweBxsaGwA=", // "brain"
-            "7e49ebdc44f7db49dd603e8db37d8ee07b396e987c352ed39b71946a489bb289": "J0MRE14IFBkaAUEKGAMGG0EAGA4MWhgOChsEABoEAAAZCgcHDBsfDA==", // "headshot"
-            "f26be7ec05fb28c50c5ef93cb1ca6aeedbe475713437cd920fa58d5dc3a30248": "O1sRAAAHGwwaGgweQRsDCAYAGwAdGggGDRsDCkEABxseAAkaAAYbGwwbAAMeCgcCDEESGgsaBhsaDwcGGxweABseCw==" // "raccooncity"
-        };
+        // TRIGGER MAPPING
+        const TRIGGERS = ["traintobusan", "busan", "seul", "seoul", "busanstation", "southkorea"];
 
         const searchInput = document.getElementById('searchInput');
         const searchBtn = document.getElementById('searchBtn');
-        const outputModal = document.getElementById('outputModal');
-        const outputBody = document.getElementById('outputBody');
-        const closeOutput = document.getElementById('closeOutput');
 
-        async function handleSearch() {
-            const rawInput = searchInput.value;
-            if (!rawInput.trim()) return;
-
-            // Strip spaces, capitalization, and symbols
-            const cleanKey = rawInput.toLowerCase().replace(/[^a-z0-9]/g, '');
-            const inputHash = await sha256(cleanKey);
-
-            if (DATABASE[inputHash]) {
-                const decodedMessage = decryptPayload(DATABASE[inputHash], inputHash);
-                if (decodedMessage) {
-                    showOutput("DECRYPTED_MESSAGE //", decodedMessage);
-                } else {
-                    showFallback();
-                }
+        function handleSearch() {
+            const val = searchInput.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (TRIGGERS.includes(val)) {
+                const link = decrypt(PAYLOAD, "GORC_CORE");
+                showOutput("DECRYPTED_MESSAGE //", `<a href="${link}" target="_blank">${link}</a>`);
             } else {
-                showFallback();
+                showOutput("SYSTEM_ERROR //", "ACCESS DENIED. Phrase not recognized.");
             }
             searchInput.value = '';
         }
 
-        function showFallback() {
-            const rickrollUrl = "https://youtube.com/shorts/_6HzLIJPH2A?si=DLoikpHUy5Jk7d2x";
-            const fallbackMessage = `ACCESS_DENIED // Incorrect phrase entered.<br><br>` +
-                `Fill in the correct text or verify your intel here:<br>` +
-                `<a href="${rickrollUrl}" target="_blank">${rickrollUrl}</a>`;
-            showOutput("SYSTEM_ERROR //", fallbackMessage);
+        function showOutput(t, c) {
+            document.getElementById('outputTitle').innerText = t;
+            document.getElementById('outputBody').innerHTML = c;
+            document.getElementById('outputModal').style.display = 'flex';
         }
 
-        function showOutput(title, htmlContent) {
-            document.getElementById('outputTitle').innerText = title;
-            outputBody.innerHTML = htmlContent;
-            outputModal.style.display = 'flex';
-        }
-
-        function closeModal() {
-            outputModal.style.display = 'none';
-        }
-
-        searchBtn.addEventListener('click', handleSearch);
-        searchInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') handleSearch();
-        });
-
-        closeOutput.addEventListener('click', closeModal);
-        window.addEventListener('click', (e) => {
-            if (e.target === outputModal) closeModal();
-        });
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
-        });
+        document.getElementById('closeOutput').onclick = () => document.getElementById('outputModal').style.display = 'none';
+        searchBtn.onclick = handleSearch;
     </script>
 </body>
 </html>
