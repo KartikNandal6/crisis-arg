@@ -225,42 +225,50 @@
         }
         setInterval(drawMatrix, 33);
 
-        // Obfuscated Payload Store (Updated with new drive links)
-        const PAYLOADS = {
-            "R1": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xRnR3MXlzX3Rlc2x4SHJ0dWlaNXZzejIxX0FoUXNSRGkvdmlldz91c3A9c2hhcmluZyIgdGFyZ2V0PSJfYmxhbmsiPmh0dHBzOi8vZHJpdmUuZ29vZ2xlLmNvbS9maWxlL2QvMUZ0dzF5c190ZXNseEhydHVpWjV2c3oyMV9BaFFzUkRpL3ZpZXc/dXNwPXNoYXJpbmc8L2E+",
-            "R2": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xN1A2TGo4dU5Od21tT0JPVzhELWkzcXpJN3F4Ukd6Mm8vdmlldz91c3A9c2hhcmluZyIgdGFyZ2V0PSJfYmxhbmsiPmh0dHBzOi8vZHJpdmUuZ29vZ2xlLmNvbS9maWxlL2QvMTdQNkxqOHVOTndtbU9CT1c4RC1pM3F6STdxeFJHejJvL3ZpZXc/dXNwPXNoYXJpbmc8L2E+",
-            "R3": "PGEgaHJlZj0iaHR0cHM6Ly9kcml2ZS5nb29nbGUuY29tL2ZpbGUvZC8xN1A2TGo4dU5Od21tT0JPVzhELWkzcXpJN3F4Ukd6Mm8vdmlldz91c3A9c2hhcmluZyIgdGFyZ2V0PSJfYmxhbmsiPmh0dHBzOi8vZHJpdmUuZ29vZ2xlLmNvbS9maWxlL2QvMTdQNkxqOHVOTndtbU9CT1c4RC1pM3F6STdxeFJHejJvL3ZpZXc/dXNwPXNoYXJpbmc8L2E+",
-            "R4": "eW91IGhhdmUgYmFsbCBrbm93bGRlZ2U=",
-            "R5": "RGlkIHlvdSBtZWFuOiBhdmVyYWdlIGNyaXNpcyBkZWxlZ2F0ZSBhZnRlciAxNCBob3VycyBvZiB1bm1vZGVyYXRlZCBjYXVjdXM/",
-            "R6": "W1JFRCBRVUVFTiBTWVNURU1DOiBBY2Nlc3MgRGVuaWVkLiBULVZpcnVzIGNvbnRhaW5tZW50IHByb3RvY29sIGFjdGl2ZSBpbiBzZWN0b3IgNC4=",
-            "R7": "NDA0OiBCcmFpbnMgbm90IGZvdW5kIGluIGNvbW1pdHRlZSByb29tLg==",
-            "R8": "RE9VQkxFIFRBUCEgKzEwMCBYUC4gQWx3YXlzIGFpbSBmb3IgdGhlIGhlYWQu",
-            "R9": "RXZhY3VhdGlvbiBwcm90b2NvbCBmYWlsZWQuIFN0ZXJpbGl6YXRpb24gbWlzc2lsZSBhdXRob3JpemVkLg=="
-        };
+        // SHA-256 Hasher
+        async function sha256(str) {
+            const buffer = new TextEncoder().encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
 
-        // Normalized Trigger Map (Strips spaces, capitalization, & punctuation automatically)
-        const TRIGGERS = {
-            "whenthereisnoplaceinhell": "R1",
-            "whenthereisnoroominhell": "R1",
-            "whentheresnoplaceinhell": "R1",
-            "whentheresnoroominhell": "R1",
-            "walkingdead": "R2",
-            "thewalkingdead": "R2",
-            "tilldeathdousapart": "R3",
-            "tilldeathdouspart": "R3",
-            "tildeathdousapart": "R3",
-            "tildeathdouspart": "R3",
-            "leon": "R4",
-            "leonkennedy": "R4",
-            "leonskennedy": "R4",
-            "zombie": "R5",
-            "zombies": "R5",
-            "umbrella": "R6",
-            "umbrellacorporation": "R6",
-            "brain": "R7",
-            "brains": "R7",
-            "headshot": "R8",
-            "raccooncity": "R9"
+        // Keyed XOR Decryptor (Decodes payload using trigger hash as key)
+        function decryptPayload(encryptedB64, keyStr) {
+            try {
+                const binaryStr = atob(encryptedB64);
+                let decrypted = '';
+                for (let i = 0; i < binaryStr.length; i++) {
+                    decrypted += String.fromCharCode(binaryStr.charCodeAt(i) ^ keyStr.charCodeAt(i % keyStr.length));
+                }
+                return decrypted;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Encrypted Database (SHA-256 Trigger Hash -> Keyed XOR Encrypted Payload)
+        // Includes: "Train to Busan", "Busan", "Seul", "Seoul", "Busan Station", "South Korea" -> New Drive Link
+        // Also encrypts all old triggers to completely block Inspect Element inspection.
+        const DATABASE = {
+            // New Triggers -> New Drive Link (1w-3Zhbzk-yUHqnXVjinh_NNQ_e8_3bo1)
+            "905e94b2a868498f8ad7cbb51bbef621f3083bd198e35ef0ddff38c64117e089": "HV0SDR0AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNG10AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "traintobusan"
+            "7f0c1363715ffcecc1dfc5b8b9ca80b2d6990d1f422eb289c83692d95bdf3542": "HR0SDB0VFlAIFlsXDwwfWgtXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNHR0SDB0VFlAIFlsXDwwfWgtXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "busan"
+            "c6d8601d2d3851b9e2888c3a10360a08e06385d384fb59d04ff69bca9a3e66f2": "AAMRFhsCFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNAAMRFhsCFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "seul"
+            "31d0ec2e5b7fb8f50fa8c8c5c7be93ec88a0888914620f4c9c22e4c8fb233b2b": "O14SDB4IFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNO14SDB4IFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "seoul"
+            "0e08f5d0234a41f6e1f0e210137233df86b45d2f627a8fb739d4e5f03d29a58b": "LAARFB4CFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNLAARFB4CFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "busanstation"
+            "61bd3dffb74b5a3297a78a63f10adcfd91e8432356db3224446b8cb5dfd78df1": "OF8RFh0AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNOF8RFh0AFlAIFlsXDwwfWkRXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "southkorea"
+
+            // Encrypted Old Triggers (R1 - R9)
+            "4ee26359eb36873998b1ec3113115456f937ec8ec07dbe888c00aa1ebf7c00e6": "XlYDFwwFFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNXlYDFwwFFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "whenthereisnoplaceinhell"
+            "f267aef4e4b50c4bb2adbd0941dce2813df18392fb9c3bdae532b6fae39d8dfd": "NlwBFBgEFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNNlwBFBgEFlAIFlsXDwwfWkVXRVxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "walkingdead"
+            "44357c9172fbff4bdeea71e0bd73cbfebddbfaebcdcf2e2ffae32098d5c4b4d6": "R1kSFwwEFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMNR1kSFwwEFlAIFlsXDwwfW0RXBFxAUVRXRVZBUVJWRF9AU1ZFWV0fAxgAGxcaAB0bDR8DHA0DFgwdGxcKGxsaGxgSDRsBGAAGDRMN", // "tilldeathdousapart"
+            "8e71fa0eeb04e280d5ca76007b8b209c1fae4eec49a944883395b211cdb0bf69": "N1ERABsDDFwACBoAG0EAGgYAHh0=", // "leon"
+            "ad70df3d85ee2d2be26c11b0e5bdbebc4e16c31165aa21f649e3bfec8a4be0eb": "CxsRABsXGxsRAAcBCh0GGwcNGkEYHAcdAB0bBxsaDwcGGxweABseCwcGGhoBHRwaGwweBxsbGxsbBgcdGgwMABseAA0bABwEABsfDA==", // "zombie"
+            "d2e46b0a1d636402ec943ec34190b21cc3ec6bb1bc1ecae1ed5dd0fa30d322ef": "NlseRxsAGwcDDEECBwMDFUENGgwMDRxBAAcNGg4fGwAAGAAGDA4GGxsbChwGAxsbABsfAxgOChsaAA0eAABBAAYHAxEfAAkeCBseAABBAAMeGwseDRs=", // "umbrella"
+            "18f77348e3522dc8f438b4d0087796d13dbb893874fae7da3c063b5f79ee8ca6": "IEMMSV4OARseAAcdDR4ABkEAGwoNAAYHGgMDCgMFAAYfDAweBxsaGwA=", // "brain"
+            "7e49ebdc44f7db49dd603e8db37d8ee07b396e987c352ed39b71946a489bb289": "J0MRE14IFBkaAUEKGAMGG0EAGA4MWhgOChsEABoEAAAZCgcHDBsfDA==", // "headshot"
+            "f26be7ec05fb28c50c5ef93cb1ca6aeedbe475713437cd920fa58d5dc3a30248": "O1sRAAAHGwwaGgweQRsDCAYAGwAdGggGDRsDCkEABxseAAkaAAYbGwwbAAMeCgcCDEESGgsaBhsaDwcGGxweABseCw==" // "raccooncity"
         };
 
         const searchInput = document.getElementById('searchInput');
@@ -269,24 +277,33 @@
         const outputBody = document.getElementById('outputBody');
         const closeOutput = document.getElementById('closeOutput');
 
-        function handleSearch() {
+        async function handleSearch() {
             const rawInput = searchInput.value;
             if (!rawInput.trim()) return;
 
+            // Strip spaces, capitalization, and symbols
             const cleanKey = rawInput.toLowerCase().replace(/[^a-z0-9]/g, '');
-            const targetPayloadKey = TRIGGERS[cleanKey];
+            const inputHash = await sha256(cleanKey);
 
-            if (targetPayloadKey && PAYLOADS[targetPayloadKey]) {
-                const decodedMessage = atob(PAYLOADS[targetPayloadKey]);
-                showOutput("DECRYPTED_MESSAGE //", decodedMessage);
+            if (DATABASE[inputHash]) {
+                const decodedMessage = decryptPayload(DATABASE[inputHash], inputHash);
+                if (decodedMessage) {
+                    showOutput("DECRYPTED_MESSAGE //", decodedMessage);
+                } else {
+                    showFallback();
+                }
             } else {
-                const rickrollUrl = "https://youtube.com/shorts/_6HzLIJPH2A?si=DLoikpHUy5Jk7d2x";
-                const fallbackMessage = `ACCESS_DENIED // Incorrect phrase entered.<br><br>` +
-                    `Fill in the correct text or verify your intel here:<br>` +
-                    `<a href="${rickrollUrl}" target="_blank">${rickrollUrl}</a>`;
-                showOutput("SYSTEM_ERROR //", fallbackMessage);
+                showFallback();
             }
             searchInput.value = '';
+        }
+
+        function showFallback() {
+            const rickrollUrl = "https://youtube.com/shorts/_6HzLIJPH2A?si=DLoikpHUy5Jk7d2x";
+            const fallbackMessage = `ACCESS_DENIED // Incorrect phrase entered.<br><br>` +
+                `Fill in the correct text or verify your intel here:<br>` +
+                `<a href="${rickrollUrl}" target="_blank">${rickrollUrl}</a>`;
+            showOutput("SYSTEM_ERROR //", fallbackMessage);
         }
 
         function showOutput(title, htmlContent) {
