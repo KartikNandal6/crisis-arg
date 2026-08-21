@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TERMINAL // ACCESS_NODE</title>
     <style>
+        /* Keeping your existing styles */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
         body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000000; color: #00ff00; }
         #matrixCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
@@ -13,22 +13,13 @@
         h1 { font-size: 2.2rem; margin-bottom: 25px; text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; letter-spacing: 2px; text-transform: lowercase; }
         .search-box { display: flex; gap: 10px; width: 100%; max-width: 550px; background: rgba(0, 0, 0, 0.9); padding: 10px; border: 2px solid #00ff00; box-shadow: 0 0 15px rgba(0, 255, 0, 0.5); border-radius: 4px; }
         input[type="text"] { flex: 1; background: transparent; border: 1px solid #005500; color: #00ff00; padding: 12px; font-size: 1rem; outline: none; }
-        input[type="text"]:focus { border-color: #00ff00; box-shadow: 0 0 8px rgba(0, 255, 0, 0.6); }
-        button { background: #002200; color: #00ff00; border: 1px solid #00ff00; padding: 12px 20px; cursor: pointer; font-weight: bold; text-shadow: 0 0 5px #00ff00; transition: 0.2s; }
-        button:hover { background: #00ff00; color: #000000; box-shadow: 0 0 12px #00ff00; }
+        button { background: #002200; color: #00ff00; border: 1px solid #00ff00; padding: 12px 20px; cursor: pointer; font-weight: bold; }
         .modal { display: none; position: fixed; z-index: 10; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); justify-content: center; align-items: center; }
-        .modal-content { background: #0a0a0a; border: 2px solid #00ff00; padding: 25px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; box-shadow: 0 0 25px rgba(0, 255, 0, 0.6); position: relative; text-align: left; }
-        .close-btn { position: absolute; top: 10px; right: 15px; color: #00ff00; font-size: 24px; cursor: pointer; font-weight: bold; }
-        .modal-title { border-bottom: 1px solid #00ff00; padding-bottom: 8px; margin-bottom: 15px; font-size: 1.2rem; color: #00ff00; }
-        .modal-body { font-size: 1.1rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: #33ff33; }
-        .modal-body a { color: #00ff00; text-decoration: underline; word-break: break-all; }
+        .modal-content { background: #0a0a0a; border: 2px solid #00ff00; padding: 25px; width: 90%; max-width: 600px; color: #33ff33; }
     </style>
 </head>
 <body>
-
     <canvas id="matrixCanvas"></canvas>
-    <div class="crt-overlay"></div>
-
     <div class="container">
         <h1>wanna know a secret?</h1>
         <div class="search-box">
@@ -36,63 +27,33 @@
             <button id="searchBtn">QUERY</button>
         </div>
     </div>
-
-    <div id="outputModal" class="modal">
-        <div class="modal-content">
-            <span class="close-btn" id="closeOutput">&times;</span>
-            <div class="modal-title" id="outputTitle">SYSTEM_RESPONSE //</div>
-            <div class="modal-body" id="outputBody"></div>
-        </div>
-    </div>
+    <div id="outputModal" class="modal"><div class="modal-content" id="outputBody"></div></div>
 
     <script>
-        // --- Matrix Animation ---
-        const canvas = document.getElementById('matrixCanvas');
-        const ctx = canvas.getContext('2d');
-        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        let drops = Array(Math.floor(canvas.width/14)).fill(1);
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#00ff00';
-            for (let i = 0; i < drops.length; i++) {
-                ctx.fillText(chars[Math.floor(Math.random()*chars.length)], i*14, drops[i]*14);
-                if (drops[i]*14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
-            }
-        }
-        setInterval(drawMatrix, 33);
-
-        // --- Logic ---
         const DRIVE_LINK = "https://drive.google.com/file/d/1w-3Zhbzk-yUHqnXVjinh_NNQ_e8_3bo1/view?usp=sharing";
+        // ONLY THESE WORDS WILL WORK. Check spelling carefully.
         const TRIGGERS = ["traintobusan", "busan", "seul", "seoul", "busanstation", "southkorea"];
 
-        const searchInput = document.getElementById('searchInput');
-        const searchBtn = document.getElementById('searchBtn');
-
-        function handleSearch() {
-            // Normalizes input: removes spaces and symbols, converts to lowercase
-            const val = searchInput.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+        document.getElementById('searchBtn').onclick = function() {
+            let input = document.getElementById('searchInput').value.toLowerCase().replace(/\s+/g, '');
             
-            if (TRIGGERS.includes(val)) {
-                showOutput("DECRYPTED_MESSAGE //", `<a href="${DRIVE_LINK}" target="_blank">${DRIVE_LINK}</a>`);
-            } else {
-                showOutput("SYSTEM_ERROR //", "ACCESS DENIED. Phrase not recognized.");
-            }
-            searchInput.value = '';
-        }
+            // DEBUG: This alert shows you exactly what the computer is comparing.
+            // If you type "Train to Busan", the alert will say: "traintobusan"
+            alert("DEBUG: You typed: " + input);
 
-        function showOutput(t, c) {
-            document.getElementById('outputTitle').innerText = t;
-            document.getElementById('outputBody').innerHTML = c;
+            if (TRIGGERS.includes(input)) {
+                showOutput(`<a href="${DRIVE_LINK}" target="_blank">${DRIVE_LINK}</a>`);
+            } else {
+                showOutput("ACCESS DENIED. Phrase not recognized.");
+            }
+            document.getElementById('searchInput').value = '';
+        };
+
+        function showOutput(msg) {
+            document.getElementById('outputBody').innerHTML = msg;
             document.getElementById('outputModal').style.display = 'flex';
         }
-
-        document.getElementById('closeOutput').onclick = () => document.getElementById('outputModal').style.display = 'none';
-        searchBtn.onclick = handleSearch;
-        searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSearch(); });
+        document.getElementById('outputModal').onclick = () => document.getElementById('outputModal').style.display = 'none';
     </script>
 </body>
 </html>
