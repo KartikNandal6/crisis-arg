@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TERMINAL // ACCESS_NODE</title>
     <style>
-        /* (Keep your existing CSS exactly as it is) */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
         body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000000; color: #00ff00; }
         #matrixCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
@@ -25,8 +25,10 @@
     </style>
 </head>
 <body>
+
     <canvas id="matrixCanvas"></canvas>
     <div class="crt-overlay"></div>
+
     <div class="container">
         <h1>wanna know a secret?</h1>
         <div class="search-box">
@@ -34,6 +36,7 @@
             <button id="searchBtn">QUERY</button>
         </div>
     </div>
+
     <div id="outputModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" id="closeOutput">&times;</span>
@@ -43,7 +46,7 @@
     </div>
 
     <script>
-        // Matrix Background
+        // --- Matrix Animation ---
         const canvas = document.getElementById('matrixCanvas');
         const ctx = canvas.getContext('2d');
         function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
@@ -62,25 +65,19 @@
         }
         setInterval(drawMatrix, 33);
 
-        // SECURE PAYLOAD (Encrypted Drive Link)
-        // Key: "GORC_CORE"
-        const PAYLOAD = [28,52,55,54,77,109,10,12,79,15,55,54,48,77,29,15,10,21,12,11,10,14,55,30,51,51,56,86,13,63,60,70,86,51,53,60,56,12,24,25,86,63,14,86,51,33,70,58,86,63,55,55,53,12,12,63,61,61,63,77,23,26,11];
-        
-        function decrypt(arr, key) {
-            return arr.map((char, i) => String.fromCharCode(char ^ key.charCodeAt(i % key.length))).join('');
-        }
-
-        // TRIGGER MAPPING
+        // --- Logic ---
+        const DRIVE_LINK = "https://drive.google.com/file/d/1w-3Zhbzk-yUHqnXVjinh_NNQ_e8_3bo1/view?usp=sharing";
         const TRIGGERS = ["traintobusan", "busan", "seul", "seoul", "busanstation", "southkorea"];
 
         const searchInput = document.getElementById('searchInput');
         const searchBtn = document.getElementById('searchBtn');
 
         function handleSearch() {
+            // Normalizes input: removes spaces and symbols, converts to lowercase
             const val = searchInput.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+            
             if (TRIGGERS.includes(val)) {
-                const link = decrypt(PAYLOAD, "GORC_CORE");
-                showOutput("DECRYPTED_MESSAGE //", `<a href="${link}" target="_blank">${link}</a>`);
+                showOutput("DECRYPTED_MESSAGE //", `<a href="${DRIVE_LINK}" target="_blank">${DRIVE_LINK}</a>`);
             } else {
                 showOutput("SYSTEM_ERROR //", "ACCESS DENIED. Phrase not recognized.");
             }
@@ -95,6 +92,7 @@
 
         document.getElementById('closeOutput').onclick = () => document.getElementById('outputModal').style.display = 'none';
         searchBtn.onclick = handleSearch;
+        searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSearch(); });
     </script>
 </body>
 </html>
